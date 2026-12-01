@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { site, work, sideQuests, testimonials } from '../src/content.ts'
+import { site, work, sideQuests } from '../src/content.ts'
 
 const DIST = new URL('../dist/', import.meta.url).pathname
 const template = readFileSync(DIST + 'index.html', 'utf8')
@@ -91,8 +91,6 @@ page({
 ${list(work.map((w) => `<a href="/work/${w.id}"><strong>${esc(w.name)}</strong></a>: ${esc(w.oneLiner)}`))}
 <h2>Side quests</h2>
 ${list(sideQuests.map((q) => `<strong>${esc(q.name)}</strong>: ${esc(q.blurb)}`))}
-<h2>What clients say</h2>
-${list(testimonials.map((t) => `“${esc(t.quote)}” (${esc(t.name)}, ${esc(t.role)})`))}
 <h2>What I build</h2>
 ${list(site.services.map(esc))}
 <h2>Contact</h2>
@@ -262,10 +260,6 @@ ${work.map((w) => `- [${w.name}](${abs(`/work/${w.id}`)}): ${w.oneLiner} Stack: 
 ## Side projects
 
 ${sideQuests.map((q) => `- [${q.name}](${abs(`/side-quests/${q.id}`)}) (${q.status}): ${q.blurb} ${q.now}`).join('\n')}
-
-## What clients say
-
-${testimonials.map((t) => `- ${t.name} (${t.role}): "${t.quote}"`).join('\n')}
 `,
 )
 

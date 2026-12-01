@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type Lenis from 'lenis'
-import { site, work, testimonials, sideQuests } from './content'
+import { site, work, sideQuests } from './content'
 import { holdScroll, reducedMotion, startScroll, startSnap } from './scroll'
 import { Reveal } from './Reveal'
 import { applyTheme, initialTheme, type Theme } from './theme'
@@ -13,7 +13,6 @@ import { SideQuests, Build } from './Pinned'
 import { FooterScene } from './FooterScene'
 import { Cursor } from './Cursor'
 import { WorkVisual } from './WorkVisual'
-import { Notes } from './Notes'
 import { CasePage } from './CasePage'
 // Pages most visitors never open load on demand, keeping them out of the home page's bundle.
 const Branding = lazy(() => import('./Branding').then((m) => ({ default: m.Branding })))
@@ -227,22 +226,6 @@ function WorkRail({ go }: { go: (id: string) => (e: React.MouseEvent) => void })
   )
 }
 
-/* ---------- Testimonials ---------- */
-
-// Client quotes, shown to every visitor.
-function Testimonials() {
-  return (
-    <section className="said" id="testimonials" data-snap>
-      <Reveal>
-        <h2 className="headline">That’s what they said.</h2>
-      </Reveal>
-      <div className="said-col">
-        <Notes items={testimonials} />
-      </div>
-    </section>
-  )
-}
-
 /* ---------- Contact ---------- */
 
 function Contact() {
@@ -280,7 +263,6 @@ function Contact() {
 const NAV = [
   { id: 'work', label: 'Work' },
   { id: 'side-quests', label: 'Side Quests' },
-  { id: 'testimonials', label: 'Testimonials' },
   { id: 'build', label: 'What I build' },
 ]
 
@@ -372,7 +354,6 @@ function Home({ ready }: { ready: boolean }) {
         <Statement />
         <Work />
         <SideQuests />
-        <Testimonials />
         <Build />
         <Contact />
       </main>

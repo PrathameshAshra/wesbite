@@ -755,10 +755,7 @@ main, .footer { position: relative; z-index: 1; }
 .qd-tags li { padding: 0.35rem 0.8rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--glass-line); }
 .qp-card > p { color: var(--ink-2); font-size: var(--fs-md); line-height: var(--lh-body); }
 
-/* ---------- Testimonials ---------- */
-.said { max-width: 1000px; min-height: 100svh; margin: 0 auto; padding: 8rem var(--gutter); display: grid; grid-template-columns: 1fr 1.3fr; gap: 3rem; align-content: center; align-items: start; }
-.said .headline { text-align: left; font-size: clamp(2.5rem, 4.5vw, 4rem); }
-.said-col { display: flex; flex-direction: column; gap: 10px; }
+/* ---------- Testimonial notes (brand kit specimen) ---------- */
 .notes { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .notes li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .notes li.up { z-index: 70; } /* the open card rises above the blur */
@@ -1064,7 +1061,6 @@ main, .footer { position: relative; z-index: 1; }
   .qd-steps, .qd-calls { grid-template-columns: 1fr; grid-auto-flow: row; }
   .qd-steps li:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -15px; translate: -50% 0; }
   .qd-timeline li { flex-basis: 170px; }
-  .said { grid-template-columns: 1fr; }
   .pill a { padding: 0.55rem 0.7rem; font-size: 0.9375rem; }
   .pill a:nth-child(2) { display: none; }
 

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { sideQuests } from './content'
 import { reducedMotion } from './scroll'
 import { QuestScreen } from './QuestScreen'
-import { linkTo } from './router'
+import { isLanding, linkTo } from './router'
 
 const ease = [0.32, 0.72, 0, 1] as const
 
@@ -24,7 +24,7 @@ export function QuestsPage() {
             key={q.id}
             className="qp-card"
             style={{ '--accent': q.accent } as React.CSSProperties}
-            initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+            initial={reducedMotion || isLanding() ? false : { opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.15 + i * 0.08 }}
           >

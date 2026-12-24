@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { site, type SideQuest } from './content'
 import { reducedMotion } from './scroll'
-import { linkTo } from './router'
+import { isLanding, linkTo } from './router'
 import { Reveal } from './Reveal'
 import { QuestScreen } from './QuestScreen'
 import { QuestInside } from './QuestInside'
@@ -122,7 +122,7 @@ const questUrl = (quest: SideQuest) => `${site.url}/side-quests/${quest.id}`
 
 function Hero({ quest }: { quest: SideQuest }) {
   const rise = (delay: number, y = 16) => ({
-    initial: reducedMotion ? false : { opacity: 0, y },
+    initial: reducedMotion || isLanding() ? false : { opacity: 0, y },
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.8, ease, delay },
   })

@@ -44,8 +44,8 @@ export const site = {
     email: 'iamprathameshashra@gmail.com',
     call: 'https://meetings-na2.hubspot.com/prathamesh-ashra?uuid=8213bdde-e0dc-404e-80fb-1cb748c9ffbe',
     linkedin: 'https://www.linkedin.com/in/prathamesh-ashra/',
-    x: '', // TODO: X profile
-    youtube: '', // TODO: channel URL
+    github: 'https://github.com/PrathameshAshra',
+    instagram: 'https://www.instagram.com/prathamesh.ashra/',
     resume: '/Prathamesh-Ashra-Resume.pdf',
   },
 }
@@ -402,3 +402,9 @@ export const bannerProjects: BannerProject[] = [
   { name: 'Chandan Mukhwas', shots: [web('chandan-web'), web('chandan-web-2'), web('chandan-web-3')] },
   { name: 'Sva Life', shots: [web('svalife-web'), app('svalife-grid')] },
 ]
+
+// Case study hero photos, served by Unsplash at the width the screen needs. Shared with
+// scripts/prerender.mjs so the HTML names the exact same image the app then keeps.
+export const photo = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`
+export const PHOTO_WIDTHS = [800, 1200, 1600, 2000]
+export const PHOTO_SIZES = '(max-width: 820px) 92vw, min(1180px, 90vw)'

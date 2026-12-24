@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import type { CaseStudy } from './content'
 import { reducedMotion } from './scroll'
-import { linkTo } from './router'
+import { isLanding, linkTo } from './router'
+import { photo, PHOTO_SIZES, PHOTO_WIDTHS } from './content'
 import { Reveal } from './Reveal'
 
 const ease = [0.32, 0.72, 0, 1] as const
-const photo = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`
 
 // A full page per case study, like the reference's /work/<name> pages.
 export function CasePage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
@@ -19,7 +19,7 @@ export function CasePage({ study, next }: { study: CaseStudy; next: CaseStudy })
         <div className="case-glow" aria-hidden />
         <motion.p
           className="eyebrow case-eyebrow"
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          initial={reducedMotion || isLanding() ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease, delay: 0.1 }}
         >
@@ -27,7 +27,7 @@ export function CasePage({ study, next }: { study: CaseStudy; next: CaseStudy })
         </motion.p>
         <motion.h1
           className="mega case-title"
-          initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+          initial={reducedMotion || isLanding() ? false : { opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 0.2 }}
         >
@@ -35,7 +35,7 @@ export function CasePage({ study, next }: { study: CaseStudy; next: CaseStudy })
         </motion.h1>
         <motion.p
           className="case-lede"
-          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+          initial={reducedMotion || isLanding() ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease, delay: 0.35 }}
         >
@@ -43,14 +43,15 @@ export function CasePage({ study, next }: { study: CaseStudy; next: CaseStudy })
         </motion.p>
         <motion.div
           className="case-shot"
-          initial={reducedMotion ? false : { opacity: 0, y: 60, scale: 0.96 }}
+          initial={reducedMotion || isLanding() ? false : { opacity: 0, y: 60, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1.1, ease, delay: 0.45 }}
         >
           <img
             src={photo(study.photo.id, 1600)}
-            srcSet={[800, 1200, 1600, 2000].map((w) => `${photo(study.photo.id, w)} ${w}w`).join(', ')}
-            sizes="(max-width: 820px) 92vw, min(1180px, 90vw)"
+            srcSet={PHOTO_WIDTHS.map((w) => `${photo(study.photo.id, w)} ${w}w`).join(', ')}
+            sizes={PHOTO_SIZES}
+            fetchPriority="high"
             alt={study.photo.alt}
           />
         </motion.div>

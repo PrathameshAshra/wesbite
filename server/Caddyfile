@@ -28,12 +28,14 @@ prathameshashra.com {
 	header @media Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
 	@pages not path /assets/* /fonts/* *.avif *.jpg *.png *.svg *.webmanifest
 	header @pages Cache-Control "no-cache"
+	# Caddy has no built-in type for .webmanifest, so browsers got it with no Content-Type.
+	header /site.webmanifest Content-Type "application/manifest+json"
 
 	# The CSP hash is the inline theme script in index.html; scripts/prerender.mjs fails the build
 	# if the two drift apart. Outside origins: PostHog (analytics.ts) and Unsplash photos (CasePage.tsx).
 	header {
 		Strict-Transport-Security "max-age=31536000"
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-7AbUDcYKLNYlAacbhV4vwGh78E7f1KN3l/DyemadXnw=' https://eu-assets.i.posthog.com; connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com; img-src 'self' data: blob: https://images.unsplash.com; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-F1xXwlGRa53RMHyIHyjtuquwM7EYb9Vyk00juYpstYY=' https://eu-assets.i.posthog.com; connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com; img-src 'self' data: blob: https://images.unsplash.com; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
@@ -59,4 +61,10 @@ prathameshashra.com {
 			precompressed br gzip
 		}
 	}
+}
+
+# Mood space (added 2026-12-20). Lives in this file because a deploy copies it over the server's
+# Caddyfile: leave this block out and Mood space goes down with the next deploy.
+moodspace.prathameshashra.com {
+	reverse_proxy 127.0.0.1:8787
 }

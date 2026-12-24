@@ -87,10 +87,9 @@ export function FooterScene() {
         <nav aria-label="Elsewhere">
           <a href={`mailto:${c.email}`}>Email</a>
           <a href={c.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          {c.x && <a href={c.x} target="_blank" rel="noreferrer">X</a>}
-          {c.youtube && <a href={c.youtube} target="_blank" rel="noreferrer">YouTube</a>}
           <a href={c.resume} target="_blank" rel="noreferrer">Resume</a>
           <a href="/branding" onClick={linkTo('/branding')}>Brand kit</a>
+          <a href="/privacy" onClick={linkTo('/privacy')}>Privacy</a>
         </nav>
         <p>
           © {new Date().getFullYear()} {site.name}

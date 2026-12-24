@@ -1,102 +1,82 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Signature } from './Signature'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Stars } from './Stars'
-import { reducedMotion } from './scroll'
 
 const SEEN = 'splash-seen'
-const WRITE_MS = 1900 // the signature writes itself left to right
-const HOLD_MS = 450 // a beat to read it before it flies off
-const FLY_S = 0.9
-const ease = [0.32, 0.72, 0, 1] as const
+const HOLD_MS = 450 // a beat to read the signature before it flies off
+const FLY_MS = 900
+const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'
 
-function alreadySeen() {
-  try {
-    return sessionStorage.getItem(SEEN) === '1'
-  } catch {
-    return false
-  }
+// True when this page load plays the intro. The inline script in index.html decides (once per
+// browser session, never for reduced motion) and marks <html data-splash> before the first paint.
+export const splashPlays = document.documentElement.hasAttribute('data-splash')
+
+function need<T extends Element>(selector: string): T {
+  const el = document.querySelector<T>(selector)
+  if (!el) throw new Error(`Splash needs ${selector}`)
+  return el
 }
 
-type Landing = { scale: number; x: number; y: number }
-
-// Signature writes itself on a night sky, then flies into the logo spot while the sky fades
-// to reveal the hero. Once per browser session; any click, key or scroll skips ahead.
-// `onReveal` fires as the flight starts (hero can animate in underneath); the real logo stays
-// hidden via [data-splash] until the signature has landed on it.
+// The signature writes itself on a night sky, then flies into the logo spot while the sky fades
+// to reveal the page. The markup and the writing animation are plain HTML and CSS in index.html,
+// so the intro starts with the first paint; this component only adds the stars and the flight.
+// Any click, key or scroll skips ahead. `onReveal` fires as the flight starts (or at once when
+// there is no intro); the real logo stays hidden via [data-splash] until the signature lands on it.
 export function Splash({ onReveal }: { onReveal: () => void }) {
-  const [skip] = useState(() => reducedMotion || alreadySeen())
-  const [landing, setLanding] = useState<Landing | null>(null)
-  const sig = useRef<HTMLDivElement>(null)
+  const [sky] = useState(() => (splashPlays ? need<HTMLElement>('#splash .splash-bg') : null))
 
-  // Layout effect: hide the real logo before the first paint, so it never flashes.
-  useLayoutEffect(() => {
-    if (skip) {
+  useEffect(() => {
+    if (!splashPlays) {
       onReveal()
       return
     }
-    document.documentElement.setAttribute('data-splash', '')
-  }, [skip, onReveal])
+    const root = need<HTMLElement>('#splash')
+    const bg = need<HTMLElement>('#splash .splash-bg')
+    const wrap = need<HTMLElement>('#splash .splash-sig-wrap')
+    const sig = need<SVGElement>('#splash .splash-sig')
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    let flown = false
+    let stopped = false
+    let hold = 0
 
-  // Phase 1 → 2: measure the logo, then start the flight. The landing has to be in state
-  // before the splash unmounts, or the exit animation never sees it.
-  useEffect(() => {
-    if (skip || landing) return
     const fly = () => {
-      const logo = document.querySelector('.logo-sig')
-      if (!logo || !sig.current) throw new Error('Splash needs the .logo-sig logo to land on')
-      const to = logo.getBoundingClientRect()
-      const from = sig.current.getBoundingClientRect()
-      setLanding({
-        scale: to.width / from.width,
-        x: to.left + to.width / 2 - (from.left + from.width / 2),
-        y: to.top + to.height / 2 - (from.top + from.height / 2),
+      if (flown) return
+      flown = true
+      clearTimeout(hold)
+      events.forEach((e) => window.removeEventListener(e, fly))
+      const to = need('.logo-sig').getBoundingClientRect()
+      const from = wrap.getBoundingClientRect()
+      const x = to.left + to.width / 2 - (from.left + from.width / 2)
+      const y = to.top + to.height / 2 - (from.top + from.height / 2)
+      try {
+        sessionStorage.setItem(SEEN, '1')
+      } catch {
+        // Storage blocked; the intro will simply play again on the next page load.
+      }
+      onReveal()
+      bg.animate({ opacity: [1, 0] }, { duration: FLY_MS * 0.8, easing: EASE, fill: 'forwards' })
+      const flight = wrap.animate(
+        { transform: ['none', `translate(${x}px, ${y}px) scale(${to.width / from.width})`] },
+        { duration: FLY_MS, easing: EASE, fill: 'forwards' },
+      )
+      flight.finished.then(() => {
+        document.documentElement.removeAttribute('data-splash')
+        root.remove()
       })
     }
-    const t = setTimeout(fly, WRITE_MS + HOLD_MS)
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
-    const early = () => {
-      clearTimeout(t)
-      fly()
-    }
-    events.forEach((e) => window.addEventListener(e, early, { once: true, passive: true }))
+
+    const written = sig.getAnimations()[0]
+    if (!written) throw new Error('Splash signature has no writing animation')
+    written.finished.then(() => {
+      if (!stopped) hold = window.setTimeout(fly, HOLD_MS)
+    })
+    events.forEach((e) => window.addEventListener(e, fly, { once: true, passive: true }))
     return () => {
-      clearTimeout(t)
-      events.forEach((e) => window.removeEventListener(e, early))
+      stopped = true
+      clearTimeout(hold)
+      events.forEach((e) => window.removeEventListener(e, fly))
     }
-  }, [skip, landing])
+  }, [onReveal])
 
-  useEffect(() => {
-    if (!landing) return
-    try {
-      sessionStorage.setItem(SEEN, '1')
-    } catch {
-      // Storage blocked; splash will simply play again next visit.
-    }
-    onReveal()
-  }, [landing, onReveal])
-
-  const landed = () => document.documentElement.removeAttribute('data-splash')
-
-  return (
-    // `custom` reaches the exiting signature, so it flies to where the logo was measured.
-    <AnimatePresence custom={landing} onExitComplete={landed}>
-      {!skip && !landing && (
-        <motion.div className="splash" aria-hidden exit={{ opacity: 1 }} transition={{ duration: FLY_S }}>
-          <motion.div className="splash-bg" exit={{ opacity: 0 }} transition={{ duration: FLY_S * 0.8, ease }}>
-            <Stars count={160} />
-          </motion.div>
-          <motion.div
-            ref={sig}
-            className="splash-sig-wrap"
-            variants={{ fly: (to: Landing) => to }}
-            exit="fly"
-            transition={{ duration: FLY_S, ease }}
-          >
-            <Signature className="splash-sig" />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  return sky ? createPortal(<Stars count={160} />, sky) : null
 }

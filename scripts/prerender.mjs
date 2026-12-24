@@ -1,12 +1,14 @@
 // Runs after `vite build`. Writes one real HTML file per route so search engines and AI crawlers
 // (most of which don't run JavaScript) see each page's own title, description, structured data
-// and readable content. React replaces the content inside #root once the app loads.
+// and content. The content is real, visible HTML with the app's own classes, so a visitor sees
+// the page from the first paint (and without JavaScript); React swaps in the live page in place.
 // Also writes sitemap.xml and llms.txt from the same copy in src/content.ts.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { site, work, sideQuests } from '../src/content.ts'
+import { site, work, sideQuests, photo, PHOTO_WIDTHS, PHOTO_SIZES } from '../src/content.ts'
+import { privacy } from '../src/privacyCopy.ts'
 
 const DIST = new URL('../dist/', import.meta.url).pathname
 const template = readFileSync(DIST + 'index.html', 'utf8')
@@ -26,7 +28,7 @@ for (const [, code] of template.matchAll(/<script>(.*?)<\/script>/gs)) {
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const abs = (path) => site.url + path
 
-const sameAs = [site.contact.linkedin, site.contact.x, site.contact.youtube].filter(Boolean)
+const sameAs = [site.contact.linkedin, site.contact.github, site.contact.instagram]
 const person = {
   '@type': 'Person',
   '@id': abs('/#person'),
@@ -48,8 +50,22 @@ function swap(html, pattern, value) {
   return html.replace(pattern, value)
 }
 
-function page({ path, title, description, jsonLd, body, noindex = false }) {
+// Search results cut a description near 160 characters; end ours on a whole sentence before that.
+function short(text) {
+  if (text.length <= 160) return text
+  const cut = text.slice(0, 160)
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '))
+  if (end < 60) throw new Error(`prerender: no sentence ends within 160 characters of "${text}"`)
+  return cut.slice(0, end + 1)
+}
+
+function page({ path, title, description, jsonLd, body, image = '/og.jpg', head = '', noindex = false }) {
+  description = short(description)
+  if (!existsSync(DIST + image.slice(1))) throw new Error(`prerender: share image ${image} is missing from public/`)
   let html = template
+  html = swap(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${abs(image)}" />`)
+  html = swap(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${abs(image)}" />`)
+  if (head) html = swap(html, /<link rel="manifest" href="[^"]*" \/>/, (m) => `${m}\n    ${head}`)
   html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
   html = swap(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(description)}" />`)
   html = swap(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${abs(path)}" />`)
@@ -64,13 +80,14 @@ function page({ path, title, description, jsonLd, body, noindex = false }) {
     /<script type="application\/ld\+json">.*?<\/script>/s,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c')}</script>`,
   )
-  html = swap(html, /<div id="root"><\/div>/, `<div id="root"><div class="prerender">${body}</div></div>`)
+  html = swap(html, /<div id="root"><\/div>/, `<div id="root"><main id="main" class="prerender">${body}</main></div>`)
   const file = path === '/' ? 'index.html' : `${path.slice(1)}.html`
   mkdirSync(dirname(DIST + file), { recursive: true })
   writeFileSync(DIST + file, html)
 }
 
 const nav = `<nav><a href="/">Home</a> · <a href="/#work">Work</a> · <a href="/side-quests">Side quests</a> · <a href="${esc(site.contact.linkedin)}">LinkedIn</a></nav>`
+const foot = `<p>Built by <a href="/">${esc(site.name)}</a> · <a href="/privacy">Privacy</a></p>`
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
 
 /* ---------- Home ---------- */
@@ -82,9 +99,8 @@ page({
     { '@type': 'ProfilePage', '@id': abs('/'), url: site.url, name: site.name, dateModified: contentDate, mainEntity: { '@id': person['@id'] } },
     person,
   ],
-  body: `${nav}
-<h1>${esc(site.name)}, ${esc(site.title)}</h1>
-<p>${esc(site.kicker)}</p>
+  body: `<section class="hero"><div class="hero-copy"><p class="eyebrow">${esc(site.kicker)}</p><h1 class="mega"><span class="sr-only">${esc(site.name)}, </span>${esc(site.title)}</h1></div></section>
+<div class="pre-rest">${nav}
 <p>${esc(site.description)}</p>
 <p>${esc(site.about)}</p>
 <h2>Featured work</h2>
@@ -94,7 +110,8 @@ ${list(sideQuests.map((q) => `<strong>${esc(q.name)}</strong>: ${esc(q.blurb)}`)
 <h2>What I build</h2>
 ${list(site.services.map(esc))}
 <h2>Contact</h2>
-<p><a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a> · <a href="${esc(site.contact.call)}">Book a call</a> · <a href="${esc(site.contact.linkedin)}">LinkedIn</a> · <a href="${esc(site.contact.resume)}">Resume (PDF)</a></p>`,
+<p><a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a> · <a href="${esc(site.contact.call)}">Book a call</a> · <a href="${esc(site.contact.linkedin)}">LinkedIn</a> · <a href="${esc(site.contact.resume)}">Resume (PDF)</a></p>
+${foot}</div>`,
 })
 
 /* ---------- Case studies ---------- */
@@ -121,10 +138,10 @@ for (const w of work) {
       ] },
       person,
     ],
-    body: `${nav}
-<p>${esc(w.eyebrow)}</p>
-<h1>${esc(w.name)}</h1>
-<p>${esc(w.oneLiner)}</p>
+    image: `/og/${w.id}.jpg`,
+    head: '<link rel="preconnect" href="https://images.unsplash.com" crossorigin />',
+    body: `<article class="case" style="--accent: ${esc(w.accent)}"><header class="case-hero"><div class="case-glow" aria-hidden="true"></div><p class="eyebrow case-eyebrow">${esc(w.eyebrow)}</p><h1 class="mega case-title">${esc(w.name)}</h1><p class="case-lede">${esc(w.oneLiner)}</p><div class="case-shot"><img src="${esc(photo(w.photo.id, 1600))}" srcset="${esc(PHOTO_WIDTHS.map((px) => `${photo(w.photo.id, px)} ${px}w`).join(', '))}" sizes="${esc(PHOTO_SIZES)}" alt="${esc(w.photo.alt)}" fetchpriority="high" /></div></header>
+<div class="pre-rest">${nav}
 <p>Role: ${esc(w.role)} · Timeline: ${esc(w.years)} · Stack: ${esc(w.stack.join(', '))}</p>
 ${list(w.metrics.map((m) => `${esc(m.value)} ${esc(m.label)}`))}
 <h2>The problem</h2>
@@ -133,7 +150,7 @@ ${list(w.metrics.map((m) => `${esc(m.value)} ${esc(m.label)}`))}
 ${list(w.built.map(esc))}
 <h2>The outcome</h2>
 <p>${esc(w.outcome)}</p>
-<p>Built by <a href="/">${esc(site.name)}</a>.</p>`,
+${foot}</div></article>`,
   })
 }
 
@@ -151,9 +168,10 @@ page({
     },
     person,
   ],
-  body: `${nav}
-<h1>Side quests: things ${esc(site.name)} builds for fun</h1>
-${list(sideQuests.map((q) => `<a href="/side-quests/${q.id}"><strong>${esc(q.name)}</strong></a>: ${esc(q.blurb)}`))}`,
+  body: `<article class="case quests-page"><header class="qp-head"><p class="eyebrow">Side quests</p><h1 class="mega">Things I build for fun</h1></header>
+<div class="pre-rest">${nav}
+${list(sideQuests.map((q) => `<a href="/side-quests/${q.id}"><strong>${esc(q.name)}</strong></a>: ${esc(q.blurb)}`))}
+${foot}</div></article>`,
 })
 
 /* ---------- Side quest pages ---------- */
@@ -182,11 +200,9 @@ for (const q of sideQuests) {
       ] },
       person,
     ],
-    body: `${nav}
-<p>Side quest · ${esc(q.status)}</p>
-<p>${esc(q.hook)}</p>
-<h1>${esc(q.name)}</h1>
-<p>${esc(q.blurb)}</p>
+    image: `/og/${q.id}.jpg`,
+    body: `<article class="case" style="--accent: ${esc(q.accent)}"><header class="case-hero"><div class="case-glow" aria-hidden="true"></div><p class="eyebrow case-eyebrow">Side quest · ${esc(q.status)}</p><p class="qd-hook">${esc(q.hook)}</p><h1 class="mega case-title">${esc(q.name)}</h1><p class="case-lede">${esc(q.blurb)}</p></header>
+<div class="pre-rest">${nav}
 ${q.href ? `<p><a href="${esc(q.href)}">${esc(q.cta)}</a></p>` : ''}
 <h2>Why it exists</h2>
 <p>${esc(q.itch)}</p>
@@ -204,7 +220,7 @@ ${list(q.milestones.map((m) => `${esc(m.when)}: ${esc(m.what)}`))}
 <h2>Up next</h2>
 ${list(q.next.map(esc))}
 <p>Tags: ${esc(q.tags.join(', '))}</p>
-<p>Built by <a href="/">${esc(site.name)}</a>.</p>`,
+${foot}</div></article>`,
   })
 }
 
@@ -214,8 +230,22 @@ page({
   title: `Brand kit · ${site.name}`,
   description: `Colours, type and components of ${site.name}'s website.`,
   jsonLd: [person],
-  body: `${nav}\n<h1>Brand kit</h1>\n<p>Colours, type and components of this website.</p>`,
+  body: `<article class="case quests-page"><header class="qp-head"><p class="eyebrow">Brand kit</p><h1 class="mega">Brand kit</h1></header><div class="pre-rest">${nav}\n<p>Colours, type and components of this website.</p></div></article>`,
   noindex: true,
+})
+
+/* ---------- Privacy ---------- */
+page({
+  path: '/privacy',
+  title: `Privacy · ${site.name}`,
+  description: privacy.description,
+  jsonLd: [{ '@type': 'WebPage', '@id': abs('/privacy'), url: abs('/privacy'), name: `Privacy · ${site.name}`, dateModified: privacy.updated }, person],
+  body: `<article class="case quests-page privacy"><header class="qp-head"><p class="eyebrow">Privacy</p><h1 class="mega">${esc(privacy.title)}</h1></header>
+<div class="pre-rest">${nav}
+<p>${esc(privacy.lede)}</p>
+${privacy.sections.map((s) => `<h2>${esc(s.heading)}</h2>\n${s.body.map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n')}
+<p>Questions, or want your data removed? Write to <a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>.</p>
+${foot}</div></article>`,
 })
 
 /* ---------- 404 (served with a 404 status by the server for any unknown path) ---------- */
@@ -224,12 +254,12 @@ page({
   title: `Page not found · ${site.name}`,
   description: 'This page doesn’t exist.',
   jsonLd: [person],
-  body: `${nav}\n<h1>This page doesn’t exist.</h1>\n<p><a href="/">Back home</a></p>`,
+  body: `<section class="not-found"><p class="eyebrow">404</p><h1 class="headline">This page doesn’t exist.</h1><a class="chip" href="/">Back home <span aria-hidden="true">→</span></a></section>`,
   noindex: true,
 })
 
 /* ---------- sitemap.xml ---------- */
-const paths = ['/', ...work.map((w) => `/work/${w.id}`), '/side-quests', ...sideQuests.map((q) => `/side-quests/${q.id}`)]
+const paths = ['/', ...work.map((w) => `/work/${w.id}`), '/side-quests', ...sideQuests.map((q) => `/side-quests/${q.id}`), '/privacy']
 writeFileSync(
   DIST + 'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -251,11 +281,21 @@ writeFileSync(
 - Founder: Codeamesh Consultancy LLP (app and AI studio, founded 2020)
 - Known for: ${site.expertise.join(', ')}
 - Contact: ${site.contact.email} · ${site.contact.linkedin}
+- Book a call: ${site.contact.call}
+- Also on: ${site.contact.github} · ${site.contact.instagram}
 - Resume (PDF): ${site.url}${site.contact.resume}
 
 ## Case studies
 
-${work.map((w) => `- [${w.name}](${abs(`/work/${w.id}`)}): ${w.oneLiner} Stack: ${w.stack.join(', ')}.`).join('\n')}
+${work.map((w) => `- [${w.name}](${abs(`/work/${w.id}`)}): ${w.oneLiner} Role: ${w.role} (${w.years}). Outcome: ${w.outcome} Stack: ${w.stack.join(', ')}.`).join('\n')}
+
+## What he builds
+
+${site.services.map((s) => `- ${s}`).join('\n')}
+
+## About
+
+${site.about}
 
 ## Side projects
 

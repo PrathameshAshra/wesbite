@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type Lenis from 'lenis'
 import { site, work, sideQuests } from './content'
@@ -7,18 +7,15 @@ import { Reveal } from './Reveal'
 import { applyTheme, initialTheme, type Theme } from './theme'
 import { Sphere } from './Sphere'
 import { Stars } from './Stars'
-import { Splash } from './Splash'
+import { Splash, splashPlays } from './Splash'
 import { Signature } from './Signature'
 import { SideQuests, Build } from './Pinned'
 import { FooterScene } from './FooterScene'
 import { Cursor } from './Cursor'
 import { WorkVisual } from './WorkVisual'
-import { CasePage } from './CasePage'
-// Pages most visitors never open load on demand, keeping them out of the home page's bundle.
-const Branding = lazy(() => import('./Branding').then((m) => ({ default: m.Branding })))
-const QuestsPage = lazy(() => import('./QuestsPage').then((m) => ({ default: m.QuestsPage })))
-const QuestPage = lazy(() => import('./QuestPage').then((m) => ({ default: m.QuestPage })))
-import { linkTo, navigate, usePath } from './router'
+import { Branding, CasePage, Privacy, QuestPage, QuestsPage } from './pages'
+import { ConsentNotice } from './ConsentNotice'
+import { isLanding, linkTo, navigate, usePath } from './router'
 
 const ease = [0.32, 0.72, 0, 1] as const
 
@@ -73,6 +70,8 @@ function Backdrop() {
 
 function Hero({ ready }: { ready: boolean }) {
   const shown = reducedMotion || ready
+  // Landing with no intro: the prerendered headline is already on screen, so it must not fade in again.
+  const still = reducedMotion || (isLanding() && !splashPlays)
   return (
     <section className="hero" id="top" data-snap>
       <Stars count={120} />
@@ -80,7 +79,7 @@ function Hero({ ready }: { ready: boolean }) {
       <div className="hero-copy">
         <motion.p
           className="eyebrow"
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          initial={still ? false : { opacity: 0, y: 10 }}
           animate={shown ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.8, ease, delay: 0.15 }}
         >
@@ -88,7 +87,7 @@ function Hero({ ready }: { ready: boolean }) {
         </motion.p>
         <motion.h1
           className="mega"
-          initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+          initial={still ? false : { opacity: 0, y: 40 }}
           animate={shown ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 1.1, ease, delay: 0.3 }}
         >
@@ -321,7 +320,7 @@ function Chrome({ home, lenis, theme, onTheme }: { home: boolean; lenis: Lenis |
     else el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
   }
   return (
-    <>
+    <header>
       <a className="logo" href="/" onClick={go('top')} aria-label="prathamesh, home">
         <Signature className="logo-sig" weight={4} />
       </a>
@@ -330,7 +329,7 @@ function Chrome({ home, lenis, theme, onTheme }: { home: boolean; lenis: Lenis |
       </button>
       {home && <WorkRail go={go} />}
       {home ? <ActivePill go={go} /> : <Pill go={go} active="" />}
-    </>
+    </header>
   )
 }
 
@@ -349,7 +348,7 @@ function Home({ ready }: { ready: boolean }) {
   }, [])
   return (
     <>
-      <main>
+      <main id="main">
         <Hero ready={ready} />
         <Statement />
         <Work />
@@ -379,6 +378,7 @@ type Route =
   | { kind: 'home' }
   | { kind: 'notfound' }
   | { kind: 'branding' }
+  | { kind: 'privacy' }
   | { kind: 'quests' }
   | { kind: 'quest'; quest: (typeof sideQuests)[number]; next: (typeof sideQuests)[number] }
   | { kind: 'case'; study: (typeof work)[number]; next: (typeof work)[number] }
@@ -386,6 +386,7 @@ type Route =
 function route(path: string): Route {
   if (path === '/') return { kind: 'home' }
   if (/^\/branding\/?$/.test(path)) return { kind: 'branding' }
+  if (/^\/privacy\/?$/.test(path)) return { kind: 'privacy' }
   if (/^\/side-quests\/?$/.test(path)) return { kind: 'quests' }
   const q = path.match(/^\/side-quests\/([^/]+)\/?$/)
   const qi = q ? sideQuests.findIndex((s) => s.id === q[1]) : -1
@@ -396,7 +397,7 @@ function route(path: string): Route {
 }
 
 // Keep in step with the titles scripts/prerender.mjs writes for crawlers.
-const TITLES = { home: `${site.name} · Senior Software Engineer, Web, Mobile & AI · Mumbai`, branding: `Brand kit · ${site.name}`, quests: `Side quests · ${site.name}`, notfound: `Page not found · ${site.name}` }
+const TITLES = { home: `${site.name} · Senior Software Engineer, Web, Mobile & AI · Mumbai`, branding: `Brand kit · ${site.name}`, privacy: `Privacy · ${site.name}`, quests: `Side quests · ${site.name}`, notfound: `Page not found · ${site.name}` }
 
 export default function App() {
   const path = usePath()
@@ -437,40 +438,49 @@ export default function App() {
 
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Splash onReveal={onSplashDone} />
       <Cursor />
       <Backdrop />
       <Chrome home={home} lenis={lenis} theme={theme} onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
       <Suspense>
-      <motion.div key={path} initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease }}>
+      <motion.div key={path} initial={reducedMotion || isLanding() ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease }}>
         {page.kind === 'case' && (
-          <main>
+          <main id="main">
             <CasePage study={page.study} next={page.next} />
           </main>
         )}
         {page.kind === 'notfound' && (
-          <main>
+          <main id="main">
             <NotFound />
           </main>
         )}
         {page.kind === 'branding' && (
-          <main>
+          <main id="main">
             <Branding />
           </main>
         )}
+        {page.kind === 'privacy' && (
+          <main id="main">
+            <Privacy />
+          </main>
+        )}
         {page.kind === 'quests' && (
-          <main>
+          <main id="main">
             <QuestsPage />
           </main>
         )}
         {page.kind === 'quest' && (
-          <main>
+          <main id="main">
             <QuestPage quest={page.quest} next={page.next} />
           </main>
         )}
         {page.kind === 'home' && <Home ready={ready} />}
       </motion.div>
       </Suspense>
+      <ConsentNotice />
     </>
   )
 }

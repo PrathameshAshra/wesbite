@@ -1,10 +1,26 @@
 {
   "name": "Prathamesh Ashra",
   "short_name": "Prathamesh",
-  "description": "Senior software engineer in Mumbai. Eight years building web, mobile and AI apps.",
+  "description": "AI product builder in Mumbai. Eight years building web, mobile and AI apps.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0b1626",
   "theme_color": "#1d6fd8",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

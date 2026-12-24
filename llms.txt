@@ -1,20 +1,34 @@
 # Prathamesh Ashra
 
-> Prathamesh Ashra is a senior software engineer in Mumbai, India, with eight years of building web, mobile and AI products. At The Data Duck he has spent five years building trading tools for a power-trading firm, and was the founding engineer of Spontaa and front-end lead on the ID-verified social app Pearbae. Before that he moved the 50-year-old agency J M Mehta Tours and Travels online. He founded the app studio Codeamesh in 2020.
+> Prathamesh Ashra is an AI product builder in Mumbai, India, with eight years of building web, mobile and AI products. At The Data Duck he has spent five years building trading tools for a power-trading firm, and was the founding engineer of Spontaa and front-end lead on the ID-verified social app Pearbae. Before that he moved the 50-year-old agency J M Mehta Tours and Travels online. He founded the app studio Codeamesh in 2020.
 
 - Based in: Mumbai, India
-- Current role: Senior Software Engineer, The Data Duck
+- Role: AI Product Builder
+- Current job: Senior Software Engineer, The Data Duck
 - Founder: Codeamesh Consultancy LLP (app and AI studio, founded 2020)
 - Known for: AI products, React, React Native, Node.js, LLM features, Mobile app development, 0 to 1 product development, Trading UIs
 - Contact: iamprathameshashra@gmail.com · https://www.linkedin.com/in/prathamesh-ashra/
+- Book a call: https://meetings-na2.hubspot.com/prathamesh-ashra?uuid=8213bdde-e0dc-404e-80fb-1cb748c9ffbe
+- Also on: https://github.com/PrathameshAshra · https://www.instagram.com/prathamesh.ashra/
 - Resume (PDF): https://prathameshashra.com/Prathamesh-Ashra-Resume.pdf
 
 ## Case studies
 
-- [Spontaa](https://prathameshashra.com/work/events): I was the first engineer on Spontaa’s founding team. Two years later the app was live across India, on the web, Android and iOS. Stack: React, React Native, Node.js, AWS, AI curation.
-- [Pearbae](https://prathameshashra.com/work/pearbae): A social app for India where every profile is checked with Aadhaar and you can call someone without giving out your number. Built in about a year, now on the App Store and Google Play with 5K+ downloads. Stack: React Native, Node.js, WebRTC / VoIP, Real-time sync.
-- [The Data Duck](https://prathameshashra.com/work/energy): Five years working inside a global power-trading firm, building the screens its quants and developers trade from. Stack: TypeScript, Node.js, Data pipelines.
-- [J M Mehta Tours and Travels](https://prathameshashra.com/work/travel): A travel agency that ran on paper and phone calls for 50 years. From 2019 to 2021 I moved the whole business onto one online system, and it never stopped taking bookings. Stack: Angular, Node.js, Express, SQL, AWS, Travelport.
+- [Spontaa](https://prathameshashra.com/work/events): I was the first engineer on Spontaa’s founding team. Two years later the app was live across India, on the web, Android and iOS. Role: Founding engineer, via The Data Duck (2 years). Outcome: Within two years we had thousands of downloads, over a million views, and events running in cities across India. Stack: React, React Native, Node.js, AWS, AI curation.
+- [Pearbae](https://prathameshashra.com/work/pearbae): A social app for India where every profile is checked with Aadhaar and you can call someone without giving out your number. Built in about a year, now on the App Store and Google Play with 5K+ downloads. Role: Front-end lead, via The Data Duck (1 year build · just launched). Outcome: It took a year. Pearbae is live on iOS and Android, with 5K+ downloads on Google Play, a 4.4★ rating, and Pearbae nights running in Delhi, Pune, Chennai, Bengaluru, Mumbai, Hyderabad and Goa. Stack: React Native, Node.js, WebRTC / VoIP, Real-time sync.
+- [The Data Duck](https://prathameshashra.com/work/energy): Five years working inside a global power-trading firm, building the screens its quants and developers trade from. Role: Embedded engineer (5 years). Outcome: Five years on, I’m still who they call when their traders need a new screen. Stack: TypeScript, Node.js, Data pipelines.
+- [J M Mehta Tours and Travels](https://prathameshashra.com/work/travel): A travel agency that ran on paper and phone calls for 50 years. From 2019 to 2021 I moved the whole business onto one online system, and it never stopped taking bookings. Role: Full-stack developer (2019 – 2021). Outcome: The agency runs fully online now, on the system I built. Stack: Angular, Node.js, Express, SQL, AWS, Travelport.
+
+## What he builds
+
+- Web & mobile apps
+- AI products
+- 0 → 1 MVPs
+- Product strategy
+
+## About
+
+I’ve been building software for about eight years. I’m a senior software engineer at The Data Duck, where I build trading tools for a power-trading firm. There I was also the first engineer on Spontaa and built Pearbae. I started Codeamesh in 2020.
 
 ## Side projects
 

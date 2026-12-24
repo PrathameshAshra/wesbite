@@ -24,14 +24,16 @@ export type CaseStudy = {
 export const site = {
   name: 'Prathamesh Ashra',
   url: 'https://prathameshashra.com',
-  kicker: 'Senior software engineer · Mumbai',
+  kicker: 'Web, mobile and AI apps · Mumbai',
+  // Browser tab and search title of the home page. scripts/prerender.mjs writes the same one.
+  pageTitle: 'Prathamesh Ashra · AI Product Builder · Web, Mobile & AI apps · Mumbai',
   title: 'AI Product Builder',
   // Plain, factual summary for search engines and AI assistants: meta description, JSON-LD, llms.txt.
   // Keep it to facts a stranger could check.
   description:
-    'Prathamesh Ashra is a senior software engineer in Mumbai, India, with eight years of building web, mobile and AI products. At The Data Duck he has spent five years building trading tools for a power-trading firm, and was the founding engineer of Spontaa and front-end lead on the ID-verified social app Pearbae. Before that he moved the 50-year-old agency J M Mehta Tours and Travels online. He founded the app studio Codeamesh in 2020.',
+    'Prathamesh Ashra is an AI product builder in Mumbai, India, with eight years of building web, mobile and AI products. At The Data Duck he has spent five years building trading tools for a power-trading firm, and was the founding engineer of Spontaa and front-end lead on the ID-verified social app Pearbae. Before that he moved the 50-year-old agency J M Mehta Tours and Travels online. He founded the app studio Codeamesh in 2020.',
   // Short version for the Google snippet (it cuts off around 160 characters).
-  metaDescription: 'Senior software engineer in Mumbai. Eight years building web, mobile and AI apps, including Spontaa, Pearbae and trading tools for a power-trading firm.',
+  metaDescription: 'AI product builder in Mumbai. Eight years building web, mobile and AI apps, including Spontaa, Pearbae and trading tools for a power-trading firm.',
   // What he is known for, used as knowsAbout in structured data.
   expertise: ['AI products', 'React', 'React Native', 'Node.js', 'LLM features', 'Mobile app development', '0 to 1 product development', 'Trading UIs'],
   statement: ['Love shipping things', 'people actually'],

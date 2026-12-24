@@ -35,7 +35,7 @@ const person = {
   name: site.name,
   url: site.url,
   image: abs('/me.jpg'),
-  jobTitle: 'Senior Software Engineer',
+  jobTitle: site.title,
   worksFor: { '@type': 'Organization', name: 'The Data Duck' },
   description: site.description,
   address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressCountry: 'IN' },
@@ -93,7 +93,7 @@ const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
 /* ---------- Home ---------- */
 page({
   path: '/',
-  title: `${site.name} · Senior Software Engineer, Web, Mobile & AI · Mumbai`,
+  title: site.pageTitle,
   description: site.metaDescription,
   jsonLd: [
     { '@type': 'ProfilePage', '@id': abs('/'), url: site.url, name: site.name, dateModified: contentDate, mainEntity: { '@id': person['@id'] } },
@@ -277,7 +277,8 @@ writeFileSync(
 > ${site.description}
 
 - Based in: Mumbai, India
-- Current role: Senior Software Engineer, The Data Duck
+- Role: ${site.title}
+- Current job: Senior Software Engineer, The Data Duck
 - Founder: Codeamesh Consultancy LLP (app and AI studio, founded 2020)
 - Known for: ${site.expertise.join(', ')}
 - Contact: ${site.contact.email} · ${site.contact.linkedin}
